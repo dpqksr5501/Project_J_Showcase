@@ -1,7 +1,7 @@
 """Run from the repository root with python -B -m unittest discover -s tests -v."""
 import unittest
 
-from recompute import read, summarize_mixed
+from recompute import omission_means, read, summarize_mixed
 
 
 class MixedFrameTests(unittest.TestCase):
@@ -23,9 +23,31 @@ class MixedFrameTests(unittest.TestCase):
                              expected[variant])
         self.assertEqual(set(results), set(expected))
 
+    def test_whole_run_omissions(self):
+        before, after = omission_means(self.rows)
+        self.assertEqual([round(v, 2) for v in before], [24.76, 24.99, 24.86, 23.74])
+        self.assertEqual([round(v, 2) for v in after], [23.99, 24.00, 24.18, 24.82])
+        self.assertEqual(sum(a > b for b in before for a in after), 5)
+        self.assertAlmostEqual(after[3] - before[3], 1.07617, places=4)
+
+    def test_omission_weights_frames_and_ignores_other_conditions(self):
+        for r in self.rows:
+            if r["variant"] == "Before":
+                r["frame_ms"] = r["run"]
+            elif r["variant"] == "After":
+                r["frame_ms"] = "2"
+            else:
+                r["frame_ms"] = "1000"
+        before, after = omission_means(self.rows)
+        # Remove the first 40 samples. The next three runs have unequal sizes.
+        self.assertAlmostEqual(before[0], (2 * 42 + 3 * 40 + 4 * 36) / 118)
+        self.assertEqual(after, [2] * 4)
+
     def test_one_frame_missing_at_end(self):
         with self.assertRaisesRegex(ValueError, "sample count"):
             summarize_mixed(self.rows[:-1])
+        with self.assertRaisesRegex(ValueError, "sample count"):
+            omission_means(self.rows[:-1])
 
     def test_replaced_sample_with_duplicate(self):
         self.rows[1] = self.rows[0].copy()

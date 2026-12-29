@@ -58,7 +58,7 @@ def mass():
     print(f"CPU section p95 reduction: {100*(1 - values[1]/values[0]):.1f}%")
 
 
-def summarize_mixed(rows):
+def mixed_runs(rows):
     # Samples are ordered within a run. Pool frames, not rounded run means.
     counts = {"Before": [40, 42, 40, 36], "After": [40, 40, 42, 42],
               "Scoped": [42, 44, 36, 39], "Final": [40, 41]}
@@ -73,25 +73,57 @@ def summarize_mixed(rows):
         check(isfinite(ms) and ms > 0, "invalid frame time")
         run.append(ms)
 
-    summary = {}
+    grouped = {}
     for name, sizes in counts.items():
-        times = []
+        grouped[name] = []
         for i, n in enumerate(sizes, 1):
             run = samples[name, i]
             check(len(run) == n, f"unexpected sample count in {name} {i}")
-            times.extend(run)
+            grouped[name].append(run)
+    return grouped
+
+
+def summarize_mixed(rows):
+    summary = {}
+    for name, runs in mixed_runs(rows).items():
+        times = [ms for run in runs for ms in run]
         n = len(times)
         p95 = sorted(times)[ceil(.95 * n) - 1]
         slow = sum(ms > 1000 / 30 for ms in times)
-        summary[name] = (len(sizes), mean(times), p95, slow, n)
+        summary[name] = (len(runs), mean(times), p95, slow, n)
     return summary
 
 
+def omission_means(rows):
+    """Pool the remaining frames after omitting one entire run per condition."""
+    grouped = mixed_runs(rows)
+    results = {}
+    for name in ("Before", "After"):
+        runs = grouped[name]
+        results[name] = [
+            mean(ms for i, run in enumerate(runs) if i != omit for ms in run)
+            for omit in range(len(runs))
+        ]
+    return results["Before"], results["After"]
+
+
 def mixed_frames():
-    results = summarize_mixed(read("mixed-frames.csv"))
+    rows = read("mixed-frames.csv")
+    results = summarize_mixed(rows)
     for name, (runs, avg, p95, slow, n) in results.items():
         print(f"Mixed {name} ({runs} runs): mean {avg:.2f} ms, "
               f"P95 {p95:.2f} ms, >1/30 s {slow}/{n} ({slow / n:.2%})")
+
+    # Run numbers identify recordings, not matched pairs. Compare every
+    # omission on one side with every omission on the other.
+    before, after = omission_means(rows)
+    differences = [a - b for b in before for a in after]
+    print("Omit one run from each condition (not independent trials):")
+    for name, values in [("Before", before), ("After", after)]:
+        print(f"  {name} means excluding runs 1..4 (ms): "
+              + ", ".join(f"{v:.2f}" for v in values))
+    print(f"  After minus Before: {min(differences):+.2f} to {max(differences):+.2f} ms, "
+          f"After slower in {sum(d > 0 for d in differences)}/{len(differences)} combinations")
 
 
 if __name__ == "__main__":
