@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="466" viewBox="0 0 1200 466" role="img" aria-labelledby="title desc">
+  <title id="title">교전 우선순위를 바꾼 네 번의 실험</title>
+  <desc id="desc">첫 모션 관측 시간은 177.11에서 58.66 밀리초, 역순 실험은 150.34에서 55.30 밀리초로 감소했다. 원거리 갱신 간격이 200 밀리초를 넘긴 비율은 16.2에서 22.6퍼센트로 증가했다.</desc>
+  <style>
+    text { font-family: 'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; fill:#f3f6fa; font-size:22px; font-variant-numeric:tabular-nums }
+    .title {font-size:29px; font-weight:700}
+    .small {font-size:19px; fill:#b6c5d6}
+    .tag {font-size:18px; fill:#80e3cd; font-weight:700; letter-spacing:2px}
+    .value {font-weight:600}
+  </style>
+  <rect width="1200" height="466" rx="20" fill="#101c2c"/>
+  <text class="tag" x="44" y="44">PROJECT J  /  IRIS</text>
+  <text class="small" x="1156" y="44" text-anchor="end">UE 5.9   ·   200명 표시   ·   실제 연결 2개   ·   연결당 100,000 B/s</text>
+  <path d="M44 68H1156M640 98V424" stroke="#35465c" stroke-width="2"/>
+  <text x="44" y="122" class="title">상대 입력부터 첫 모션 관측까지</text>
+  <text x="44" y="158" class="small">한 쌍씩 순서를 바꾼 두 번의 비교</text>
+  <text x="44" y="223">1  끔</text>
+  <rect x="107" y="202" width="395" height="25" fill="#25374d" rx="4"/>
+  <rect x="107" y="202" width="349.79" height="25" fill="#849bb7" rx="4"/>
+  <text x="516" y="223" class="value">177.11 ms</text>
+  <text x="44" y="275">2  켬</text>
+  <rect x="107" y="254" width="395" height="25" fill="#25374d" rx="4"/>
+  <rect x="107" y="254" width="115.85" height="25" fill="#5ed6be" rx="4"/>
+  <text x="516" y="275" class="value">58.66 ms</text>
+  <text x="44" y="349">4  끔</text>
+  <rect x="107" y="328" width="395" height="25" fill="#25374d" rx="4"/>
+  <rect x="107" y="328" width="296.92" height="25" fill="#849bb7" rx="4"/>
+  <text x="516" y="349" class="value">150.34 ms</text>
+  <text x="44" y="401">3  켬</text>
+  <rect x="107" y="380" width="395" height="25" fill="#25374d" rx="4"/>
+  <rect x="107" y="380" width="109.22" height="25" fill="#5ed6be" rx="4"/>
+  <text x="516" y="401" class="value">55.30 ms</text>
+  <text x="684" y="122" class="title">원거리 갱신 공백</text>
+  <text x="684" y="158" class="small">수신 간격 중 200 ms 초과 비율</text>
+  <text x="684" y="223">끔</text>
+  <rect x="733" y="202" width="292" height="25" fill="#25374d" rx="4"/>
+  <rect x="733" y="202" width="189.50" height="25" fill="#849bb7" rx="4"/>
+  <text x="1039" y="223" class="value">16.2%</text>
+  <text x="684" y="275">켬</text>
+  <rect x="733" y="254" width="292" height="25" fill="#25374d" rx="4"/>
+  <rect x="733" y="254" width="264.53" height="25" fill="#f5b778" rx="4"/>
+  <text x="1039" y="275" class="value">22.6%</text>
+  <path d="M44 303H598" stroke="#35465c"/>
+  <text x="684" y="352" class="small">두 실행의 수신 간격을 조건별로 합산</text>
+  <text x="684" y="390" class="value">471 / 2,903   →   638 / 2,817</text>
+</svg>

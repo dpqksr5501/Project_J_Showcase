@@ -1,0 +1,5 @@
+run,enabled,peer_cm,peer_input_to_montage_ms,near_decode_ms_p95,near_over200,near_pairs,far_over200,far_pairs,raised,direct
+1,0,218.6,177.11,221.76,9,82,223,1460,0,0
+2,1,188.7,58.66,134.67,0,136,325,1381,756,0
+3,1,269.6,55.3,132.36,0,136,313,1436,813,0
+4,0,245.1,150.34,226.66,12,78,248,1443,0,0
