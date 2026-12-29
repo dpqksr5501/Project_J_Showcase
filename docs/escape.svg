@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="528" viewBox="0 0 1200 528" role="img" aria-labelledby="title desc">
+  <title id="title">첫 회피의 도착점에서 다음 회피를 시작한다</title>
+  <desc id="desc">중앙에서 시작해 좌우로 피할 수 있다. 왼쪽은 돌아올 길이 막혔다. 오른쪽으로 나갔다가 중앙으로 돌아오는 두 구간만 연결된다. 경로 탐색을 설명하는 가상 예시이다.</desc>
+  <style>
+    text {font-family:'Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;fill:#f3f6fa;font-size:23px}
+    .title{font-weight:700;font-size:31px}
+    .note{font-size:20px;fill:#b9c8d9}
+    .tag{font-size:19px;fill:#81e4cc;font-weight:700;letter-spacing:1.5px}
+    .good{font-weight:700;fill:#81e4cc}
+    .warn{font-weight:700;fill:#ffac90}
+  </style>
+  <rect width="1200" height="528" rx="20" fill="#101c2c"/>
+  <text class="tag" x="42" y="43">PROJECT J  /  CALDERA</text>
+  <text class="note" x="1158" y="43" text-anchor="end">경로 탐색 원리  ·  가상 배치</text>
+  <path d="M42 67H1158" stroke="#384c63" stroke-width="2"/>
+  <text class="title" x="42" y="115">옆으로 피한 뒤, 다시 가운데로 돌아올 수 있을까?</text>
+  <text x="266" y="168" text-anchor="middle" class="note">시작</text>
+  <text x="42" y="233" class="note">왼쪽</text>
+  <text x="626" y="168" text-anchor="middle" class="note">첫 판정  ·  중앙 공격</text>
+  <text x="42" y="325" class="note">중앙</text>
+  <text x="986" y="168" text-anchor="middle" class="note">둘째 판정  ·  양옆 공격</text>
+  <text x="42" y="417" class="note">오른쪽</text>
+  <rect x="153" y="192" width="226" height="66" rx="12" fill="#152337" stroke="#25394e" stroke-width="2"/>
+  <rect x="153" y="284" width="226" height="66" rx="12" fill="#104441" stroke="#54c5ac" stroke-width="2"/>
+  <text x="266" y="325" text-anchor="middle" class="good">출발</text>
+  <rect x="153" y="376" width="226" height="66" rx="12" fill="#152337" stroke="#25394e" stroke-width="2"/>
+  <rect x="513" y="192" width="226" height="66" rx="12" fill="#263c54" stroke="#7691af" stroke-width="2"/>
+  <text x="626" y="233" text-anchor="middle" class="">후보 A</text>
+  <rect x="513" y="284" width="226" height="66" rx="12" fill="#452e36" stroke="#a35c54" stroke-width="2"/>
+  <text x="626" y="325" text-anchor="middle" class="warn">위험</text>
+  <rect x="513" y="376" width="226" height="66" rx="12" fill="#104441" stroke="#54c5ac" stroke-width="2"/>
+  <text x="626" y="417" text-anchor="middle" class="good">후보 B</text>
+  <rect x="873" y="192" width="226" height="66" rx="12" fill="#452e36" stroke="#a35c54" stroke-width="2"/>
+  <text x="986" y="233" text-anchor="middle" class="warn">위험</text>
+  <rect x="873" y="284" width="226" height="66" rx="12" fill="#104441" stroke="#54c5ac" stroke-width="2"/>
+  <text x="986" y="325" text-anchor="middle" class="good">도착</text>
+  <rect x="873" y="376" width="226" height="66" rx="12" fill="#452e36" stroke="#a35c54" stroke-width="2"/>
+  <text x="986" y="417" text-anchor="middle" class="warn">위험</text>
+  <path d="M379 317C436 317 454 225 499 225M740 225H809" fill="none" stroke="#a5b6c9" stroke-width="4" stroke-dasharray="9 7"/>
+  <path d="M499 216L513 225L499 234Z" fill="#a5b6c9"/>
+  <path d="M379 317C436 317 454 409 499 409M739 409C810 409 805 317 859 317" fill="none" stroke="#70debf" stroke-width="6"/>
+  <path d="M497 398L513 409L497 420Z M857 306L873 317L857 328Z" fill="#70debf"/>
+  <path d="M801 214L823 236M801 236L823 214" stroke="#ffac90" stroke-linecap="round" stroke-width="6"/>
+  <text x="812" y="270" class="note" text-anchor="middle">막힘</text>
+  <text class="good" x="42" y="492">경로 선택</text>
+  <text class="note" x="169" y="492">A에서 돌아올 수 없다면 B를 검사한다. 두 구간이 모두 이어져야 공격을 허용한다.</text>
+</svg>

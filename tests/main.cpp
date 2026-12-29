@@ -1,5 +1,6 @@
 #include "combo.hpp"
 #include "engagement.hpp"
+#include "escape.hpp"
 #include "rewards.hpp"
 #include "target_grid.hpp"
 
@@ -13,6 +14,41 @@ using namespace project_j;
 
 void check(bool ok, const char* name) {
     if (!ok) throw std::runtime_error(name);
+}
+
+void check_escape() {
+    using namespace project_j::escape;
+    constexpr std::size_t left = 0, center = 1, right = 2;
+    const Exits first{0b101}; // Center pulse. Either side can be reached.
+    NextExits second{};
+    second[center].set(center); // A player still at center would be safe.
+
+    // The incorrect independent checks pass even though neither exit works.
+    const bool independent = first.any() && second[center].any();
+    check(independent && !find_route(first, second), "disconnected safe points");
+    second[right].set(center);
+    const auto route = find_route(first, second);
+    check(route && route->via == right && route->end == center, "try another exit");
+    check(!find_route(Exits{}.set(left), second), "only a dead end is open");
+    check(!find_route(Exits{}, second), "first pulse blocks every exit");
+    check(find_route(Exits{}.set(center), second).has_value(), "safe to stay");
+
+    // Independent oracle: union the destinations reachable via any first exit.
+    // All 3 first-pulse bits and all 9 second-pulse bits vary independently.
+    for (unsigned bits = 0; bits < (1u << 12); ++bits) {
+        const Exits starts{bits};
+        const NextExits next{Exits{bits >> 3}, Exits{bits >> 6}, Exits{bits >> 9}};
+        Exits destinations;
+        for (std::size_t lane = 0; lane < lanes; ++lane)
+            if (starts[lane]) destinations |= next[lane];
+        const auto answer = find_route(starts, next);
+        check(answer.has_value() == destinations.any(), "reachability mismatch");
+        if (answer) {
+            check(answer->via < lanes && answer->end < lanes, "invalid lane");
+            check(starts[answer->via] && next[answer->via][answer->end], "broken route");
+        }
+    }
+    std::cout << "PASS  escape / disconnected trap, alternative exit and 4096 layouts\n";
 }
 
 void check_combo() {
@@ -153,6 +189,7 @@ void check_grid() {
 
 int main() {
     try {
+        check_escape();
         check_combo();
         check_priority();
         check_rewards();

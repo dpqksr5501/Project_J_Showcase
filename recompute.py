@@ -2,6 +2,7 @@
 import csv
 from math import ceil, isfinite
 from pathlib import Path
+from statistics import mean
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -57,6 +58,43 @@ def mass():
     print(f"CPU section p95 reduction: {100*(1 - values[1]/values[0]):.1f}%")
 
 
+def summarize_mixed(rows):
+    # Samples are ordered within a run. Pool frames, not rounded run means.
+    counts = {"Before": [40, 42, 40, 36], "After": [40, 40, 42, 42],
+              "Scoped": [42, 44, 36, 39], "Final": [40, 41]}
+    samples = {(name, i): [] for name, runs in counts.items()
+               for i in range(1, len(runs) + 1)}
+    for row in rows:
+        key = (row["variant"], int(row["run"]))
+        check(key in samples, "unrecognized mixed run")
+        run = samples[key]
+        check(int(row["sample"]) == len(run) + 1, "missing or repeated sample")
+        ms = float(row["frame_ms"])
+        check(isfinite(ms) and ms > 0, "invalid frame time")
+        run.append(ms)
+
+    summary = {}
+    for name, sizes in counts.items():
+        times = []
+        for i, n in enumerate(sizes, 1):
+            run = samples[name, i]
+            check(len(run) == n, f"unexpected sample count in {name} {i}")
+            times.extend(run)
+        n = len(times)
+        p95 = sorted(times)[ceil(.95 * n) - 1]
+        slow = sum(ms > 1000 / 30 for ms in times)
+        summary[name] = (len(sizes), mean(times), p95, slow, n)
+    return summary
+
+
+def mixed_frames():
+    results = summarize_mixed(read("mixed-frames.csv"))
+    for name, (runs, avg, p95, slow, n) in results.items():
+        print(f"Mixed {name} ({runs} runs): mean {avg:.2f} ms, "
+              f"P95 {p95:.2f} ms, >1/30 s {slow}/{n} ({slow / n:.2%})")
+
+
 if __name__ == "__main__":
     engagement()
     mass()
+    mixed_frames()
