@@ -7,3 +7,21 @@
 *.pdb
 __pycache__/
 .DS_Store
+
+# Keep the presentation repository separate from the Unreal project.
+*.uproject
+*.uasset
+*.umap
+*.pak
+*.utoc
+*.ucas
+*.fbx
+*.blend
+/Content/
+/SourceArt/
+/Saved/
+/Config/
+/Plugins/
+/Intermediate/
+/Binaries/
+/DerivedDataCache/

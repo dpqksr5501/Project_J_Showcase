@@ -1,15 +1,64 @@
+#include "combo.hpp"
 #include "engagement.hpp"
 #include "rewards.hpp"
 #include "target_grid.hpp"
 
 #include <iostream>
+#include <limits>
 #include <random>
+#include <stdexcept>
 
 namespace {
 using namespace project_j;
 
 void check(bool ok, const char* name) {
     if (!ok) throw std::runtime_error(name);
+}
+
+void check_combo() {
+    // Synthetic clip positions (s). The two choices share one pending slot.
+    constexpr Branch a{FollowUp::slash, .50, .875, 1.00, .125};
+    constexpr Branch b{FollowUp::turn,  .50, .9375, 1.00, .125};
+    ComboBuffer combo{1};
+
+    check(!combo.reserve(1, a, .749, 1, 0), "press too early");
+    check(combo.reserve(1, a, .750, 1, 0), "first valid sample");
+    check(!combo.take(1, .874, .124, true), "wait for motion");
+    check(!combo.take(1, .875, .125, false), "wait for window");
+    check(combo.take(1, .875, .125, true) == a.next, "open edge");
+    check(!combo.take(1, .876, .126, true), "consume once");
+
+    combo.enter(2);
+    check(combo.reserve(2, a, .75, 1, 0), "reserve once");
+    check(combo.reserve(2, a, .76, 1, .10), "repeat while stalled");
+    check(!combo.take(2, .875, .18, true), "taps cannot renew the deadline");
+    check(!combo.take(2, .91, .20, true), "expired command removed");
+
+    combo.enter(3);
+    check(combo.reserve(3, a, .80, 1, 0), "initial branch");
+    check(combo.reserve(3, b, .82, 1, .02), "replace with legal branch");
+    check(!combo.reserve(3, std::nullopt, .84, 1, .04), "ignore unrelated key");
+    check(!combo.take(3, .88, .08, true), "new branch opens later");
+    check(combo.take(3, .94, .14, true) == b.next, "last legal choice");
+
+    combo.enter(4);
+    check(!combo.reserve(4, a, .625, 1, 0), "normal speed");
+    check(combo.reserve(4, a, .625, 2, 0), "twice the advance at 2x");
+    check(!combo.take(4, 1.0, .15, true), "close edge is excluded");
+    check(!combo.reserve(4, a, 1.0, 2, .15), "cannot queue at closing");
+    check(!combo.reserve(4, a, .49, 4, .2), "respect authored floor");
+    check(!combo.reserve(4, a, .80, 0, .2), "paused montage");
+    check(!combo.reserve(4, a, .80, 1, std::numeric_limits<double>::quiet_NaN()),
+          "reject invalid clock");
+
+    check(combo.reserve(4, a, .80, 1, 1), "pending before cancellation");
+    combo.enter(5);
+    check(!combo.take(5, .90, 1.10, true), "nothing crosses visits");
+    check(combo.reserve(5, b, .85, 1, 1.11), "new visit");
+    check(!combo.reserve(4, a, .86, 1, 1.12), "old input ignored");
+    check(!combo.take(4, 1.00, 2, true), "old callback cannot clear new input");
+    check(combo.take(5, .94, 1.20, true) == b.next, "new reservation preserved");
+    std::cout << "PASS  combo / rate, timing, replacement, expiry and visit identity\n";
 }
 
 void check_priority() {
@@ -104,6 +153,7 @@ void check_grid() {
 
 int main() {
     try {
+        check_combo();
         check_priority();
         check_rewards();
         check_grid();
